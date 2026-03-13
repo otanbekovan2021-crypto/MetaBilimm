@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<title>Математика әлемі</title>
+
+<style>
+
+body{
+margin:0;
+height:100vh;
+font-family:Arial;
+background-image:url("https://images.unsplash.com/photo-1509228468518-180dd4864904");
+background-size:cover;
+background-position:center;
+display:flex;
+justify-content:center;
+align-items:center;
+color:white;
+}
+
+.container{
+
+background:rgba(0,0,0,0.65);
+padding:50px;
+border-radius:20px;
+text-align:center;
+
+}
+
+h1{
+
+font-size:45px;
+margin-bottom:40px;
+
+}
+
+.topics{
+
+display:grid;
+grid-template-columns:repeat(2,220px);
+gap:25px;
+
+}
+
+.topic{
+
+padding:18px;
+border-radius:12px;
+background:linear-gradient(45deg,#00c6ff,#0072ff);
+cursor:pointer;
+transition:0.3s;
+font-size:18px;
+
+}
+
+.topic:hover{
+
+transform:scale(1.1);
+background:linear-gradient(45deg,#ff00cc,#3333ff);
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Математика әлемі</h1>
+
+<div class="topics">
+<div class="topic" onclick="window.location.href='world.html?type=plane'">
+Кеңістіктегі координаталық жазықтық
+</div>
+
+<div class="topic" onclick="window.location.href='trigon.html?type=graph'">
+Бірлескен жұмыс
+</div>
+
+<div class="topic" onclick="window.location.href='geometry.html?type=geometry'">
+3D Геометрия
+</div>
+
+<div class="topic" onclick="window.location.href='water.html?type=vector'">
+Өзен ағысы
+</div>
+
+<div class="topics">
+<div class="topic" onclick="window.location.href='scine.html?type=scientist'">
+Тригонометриядағы медицина
+</div>
+
+<div class="topic" onclick="window.location.href='koordinata2.html?type=plane'">
+Координаталық жазықтықта дельфин
+</div>
+
+<div class="topic" onclick="window.location.href='koordinata.html?type=plane'">
+Координаталық жазықтық
+</div>
+
+<div class="topic" onclick="window.location.href='cub.html?type=plane'">
+Қозғалыс
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</body>
+</html>

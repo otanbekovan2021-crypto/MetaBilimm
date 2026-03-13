@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Автобус Қозғалысы</title>
+    <style>
+        body { margin: 0; overflow: hidden; font-family: 'Segoe UI', sans-serif; }
+        #overlay {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            z-index: 100;
+        }
+        canvas { display: block; }
+    </style>
+</head>
+<body>
+
+<div id="overlay">
+    <h2 style="margin:0; color: #d32f2f;">Автобус 3D саяхаты 🚍</h2>
+    <p>Жылдамдық: <b>60 км/сағ</b> | Уақыт: <b>3 сағат</b></p>
+    <p style="font-size: 1.2em;">Қашықтық: 60 × 3 = <b>180 км</b></p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+    // 1. Сахнаны баптау
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x87CEEB); // Аспан түсі
+
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    document.body.appendChild(renderer.domElement);
+
+    // 2. Жарық беру
+    const light = new THREE.DirectionalLight(0xffffff, 1);
+    light.position.set(5, 10, 7.5).normalize();
+    scene.add(light);
+    scene.add(new THREE.AmbientLight(0x404040)); // Жұмсақ жарық
+
+    // 3. Жол мен Жер (Environment)
+    const groundGeometry = new THREE.PlaneGeometry(1000, 1000);
+    const groundMaterial = new THREE.MeshPhongMaterial({ color: 0x228B22 }); // Шөп
+    const ground = new THREE.Mesh(groundGeometry, groundMaterial);
+    ground.rotation.x = -Math.PI / 2;
+    scene.add(ground);
+
+    const roadGeometry = new THREE.PlaneGeometry(20, 1000);
+    const roadMaterial = new THREE.MeshPhongMaterial({ color: 0x333333 }); // Асфальт
+    const road = new THREE.Mesh(roadGeometry, roadMaterial);
+    road.rotation.x = -Math.PI / 2;
+    road.position.y = 0.01; // Шөптен сәл жоғары
+    scene.add(road);
+
+    // Жол сызықтары
+    for (let i = -500; i < 500; i += 10) {
+        const lineGeo = new THREE.PlaneGeometry(0.5, 5);
+        const lineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        const line = new THREE.Mesh(lineGeo, lineMat);
+        line.rotation.x = -Math.PI / 2;
+        line.position.set(0, 0.02, i);
+        scene.add(line);
+    }
+
+    // 4. 3D АВТОБУС ҚҰРАСТЫРУ
+    const busGroup = new THREE.Group();
+
+    // Корпус (Қызыл бөлігі)
+    const bodyGeo = new THREE.BoxGeometry(4, 2.5, 8);
+    const bodyMat = new THREE.MeshPhongMaterial({ color: 0xff0000 });
+    const busBody = new THREE.Mesh(bodyGeo, bodyMat);
+    busBody.position.y = 1.5;
+    busGroup.add(busBody);
+
+    // Терезелер
+    const winGeo = new THREE.BoxGeometry(4.1, 1, 6);
+    const winMat = new THREE.MeshPhongMaterial({ color: 0x88ccff });
+    const windows = new THREE.Mesh(winGeo, winMat);
+    windows.position.y = 2;
+    busGroup.add(windows);
+
+    // Дөңгелектер
+    const wheelGeo = new THREE.CylinderGeometry(0.5, 0.5, 0.5, 32);
+    const wheelMat = new THREE.MeshPhongMaterial({ color: 0x111111 });
+    
+    const wheels = [];
+    const wheelPositions = [
+        [-2.1, 0.5, 2.5], [2.1, 0.5, 2.5],
+        [-2.1, 0.5, -2.5], [2.1, 0.5, -2.5]
+    ];
+
+    wheelPositions.forEach(pos => {
+        const wheel = new THREE.Mesh(wheelGeo, wheelMat);
+        wheel.rotation.z = Math.PI / 2;
+        wheel.position.set(pos[0], pos[1], pos[2]);
+        busGroup.add(wheel);
+        wheels.push(wheel);
+    });
+
+    scene.add(busGroup);
+
+    // Камераның бастапқы орны
+    camera.position.set(10, 7, 15);
+    camera.lookAt(busGroup.position);
+
+    // 5. Анимация (Қозғалыс)
+    function animate() {
+        requestAnimationFrame(animate);
+
+        // Автобус алға жүреді
+        busGroup.position.z -= 0.15; 
+
+        // Дөңгелектерді айналдыру
+        wheels.forEach(w => w.rotation.x -= 0.2);
+
+        // Камера автобустың артынан ереді
+        camera.position.z = busGroup.position.z + 15;
+        camera.position.x = 12;
+        camera.lookAt(busGroup.position);
+
+        // Жол шексіз көрінуі үшін (позицияны қайтару)
+        if (busGroup.position.z < -100) {
+            busGroup.position.z = 50;
+        }
+
+        renderer.render(scene, camera);
+    }
+
+    // Терезе өлшемі өзгергенде бейнені түзету
+    window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    animate();
+</script>
+
+</body>
+</html>
